@@ -505,11 +505,19 @@ function createDb(config) {
   }
 
   try {
+    let connectionString = config.db.url;
+    try {
+      const parsed = new URL(connectionString);
+      parsed.searchParams.delete('sslmode');
+      parsed.searchParams.delete('channel_binding');
+      connectionString = parsed.toString();
+    } catch { /* leave as-is if URL parsing fails */ }
+
     const pool = new Pool({
-      connectionString: config.db.url,
+      connectionString,
       max: config.db.poolMax,
       ssl: config.db.ssl ? { rejectUnauthorized: false } : undefined,
-      connectionTimeoutMillis: 10000,
+      connectionTimeoutMillis: 15000,
       idleTimeoutMillis: 30000,
       statement_timeout: 15000,
     });

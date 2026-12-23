@@ -99,17 +99,21 @@ function loadConfig(env = process.env) {
 
   const port = toInt(env.PORT, 3000, { min: 1, max: 65535, name: 'PORT' }, problems);
 
-  // ── TLS for managed Postgres ────────────────────────────────────────────
+  // ── TLS for managed Postgres (Render, Neon, etc.) ───────────────────────
   let databaseSsl = false;
   const sslSetting = (env.DATABASE_SSL || 'auto').toLowerCase();
   if (sslSetting === 'true') databaseSsl = true;
-  else if (sslSetting === 'auto' && databaseUrl && !/sslmode=/i.test(databaseUrl)) {
-    try {
-      const host = new URL(databaseUrl).hostname;
-      // Render's *internal* URL uses a bare hostname (no dots) and needs no TLS;
-      // the *external* URL uses a public hostname and requires TLS.
-      databaseSsl = (isProd || host.includes('.render.com')) && host.includes('.') && !['localhost', '127.0.0.1'].includes(host);
-    } catch { /* invalid URL already reported above */ }
+  else if (sslSetting === 'auto' && databaseUrl) {
+    if (/sslmode=(require|verify-ca|verify-full)/i.test(databaseUrl)) {
+      databaseSsl = true;
+    } else if (!/sslmode=/i.test(databaseUrl)) {
+      try {
+        const host = new URL(databaseUrl).hostname;
+        // Render's *internal* URL uses a bare hostname (no dots) and needs no TLS;
+        // public hosts (Render external, Neon, etc.) require TLS.
+        databaseSsl = (isProd || host.includes('.render.com') || host.includes('.neon.tech')) && host.includes('.') && !['localhost', '127.0.0.1'].includes(host);
+      } catch { /* invalid URL already reported above */ }
+    }
   }
 
   const cfg = {
