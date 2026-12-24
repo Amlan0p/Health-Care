@@ -183,7 +183,9 @@ img, video { max-width: 100%; height: auto; }
   .btn-signin-full { display: none !important; }
   .btn-signin-short { display: inline !important; }
   .btn-signin { padding: 7px 12px !important; font-size: 0.75rem !important; }
-  .nav-right { gap: 8px; }
+  .nav-right { gap: 6px; min-width: 0; flex-shrink: 1; }
+  .nav-right .sos-btn { padding: 7px 10px; font-size: 0.74rem; gap: 5px; }
+  #userBtn { max-width: 140px; padding: 7px 10px; font-size: 0.74rem; gap: 5px; border-width: 1.5px !important; flex-shrink: 1; }
   .nav-toggle { width: 38px; height: 38px; border-radius: 10px; }
   .theme-toggle { width: 48px !important; min-width: 48px !important; max-width: 48px !important; height: 26px !important; min-height: 26px !important; }
   .back-top { bottom: 16px; right: 16px; width: 40px; height: 40px; }
@@ -191,11 +193,13 @@ img, video { max-width: 100%; height: auto; }
 
 /* ═══ ≤480px — common phones (375 / 390 / 414 sit around here) ═════════════════════ */
 @media (max-width: 480px) {
-  #page-home nav, #page-home nav.scrolled, nav.main-nav, nav.main-nav.scrolled { padding: 10px 14px; }
-  .home-logo { font-size: 1.25rem; }
-  .logo-wrap { font-size: 1.15rem; }
+  #page-home nav, #page-home nav.scrolled, nav.main-nav, nav.main-nav.scrolled { padding: 10px 12px; gap: 6px; }
+  .home-logo { font-size: 1.2rem; }
+  .logo-wrap { font-size: 1.05rem; gap: 6px; flex-shrink: 0; }
+  .logo-icon-nav { width: 28px; height: 28px; }
+  .logo-icon-nav .icon { width: 17px; height: 17px; }
   .btn-signin { padding: 7px 12px !important; font-size: .72rem !important; }
-  .nav-right { gap: 8px; }
+  .nav-right { gap: 6px; min-width: 0; flex-shrink: 1; }
   .theme-toggle { width: 48px !important; min-width: 48px !important; height: 26px !important; }
   #home { padding: 18px 14px 22px; gap: 20px; }
   .hero-right h1 { font-size: 1.7rem; }
@@ -213,8 +217,10 @@ img, video { max-width: 100%; height: auto; }
   .med-item { flex-wrap: wrap; }
   .med-item .med-info { flex: 1 1 120px; min-width: 0; }
   .hospital-item { padding: 12px; }
-  .nav-right .sos-btn { padding: 8px 12px; font-size: .72rem; }
-  #userBtn { max-width: 110px; }
+  .nav-right .sos-btn { padding: 7px 9px; font-size: .72rem; gap: 4px; }
+  .nav-right .sos-btn .icon { width: 14px; height: 14px; }
+  #userBtn { max-width: 126px; padding: 7px 9px; font-size: .72rem; gap: 4px; }
+  #userBtn .icon { width: 13px; height: 13px; }
   .dash-nav-tabs button { font-size: .8rem; }
   .toast { left: 12px; right: 12px; transform: none; max-width: none; }
   .vital-card { padding: 14px 10px; }
@@ -224,8 +230,9 @@ img, video { max-width: 100%; height: auto; }
 /* ═══ ≤380px — small phones (320 / 360) ═════════════════════════════════════════════ */
 @media (max-width: 380px) {
   .home-logo { font-size: 1.05rem; }
-  .logo-wrap { font-size: 1rem; }
-  .logo-icon-nav { display: none; }
+  .logo-wrap { font-size: 0.94rem; gap: 5px; }
+  .logo-icon-nav { width: 24px; height: 24px; }
+  .logo-icon-nav .icon { width: 15px; height: 15px; }
   .btn-signin { padding: 6px 10px !important; font-size: .72rem !important; letter-spacing: 0; }
   .theme-toggle { width: 48px !important; min-width: 48px !important; height: 26px !important; margin: 0; }
   .nav-toggle { width: 36px; height: 36px; }
@@ -241,8 +248,10 @@ img, video { max-width: 100%; height: auto; }
   .auth-container { padding: 36px 16px 24px; }
   .contact-form-wrap { padding: 20px 14px; }
   .ftab { padding: 7px 11px; font-size: .74rem; }
-  .nav-right .sos-btn { font-size: .66rem; padding: 7px 9px; }
-  #userBtn { max-width: 84px; padding: 7px 10px !important; font-size: .68rem !important; }
+  .nav-right { gap: 5px; }
+  .nav-right .sos-btn { font-size: .68rem; padding: 6px 7px; gap: 4px; }
+  .nav-right .sos-btn .icon { width: 13px; height: 13px; }
+  #userBtn { max-width: 112px; padding: 6px 7px; font-size: .68rem; gap: 4px; }
   .vitals-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
   .news-modal-box h2 { font-size: 1.25rem; }
 }

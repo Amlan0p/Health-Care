@@ -18,7 +18,7 @@
 
 /* Icons sitting next to text in buttons/labels: consistent spacing */
 button > .icon + *, a > .icon + *, label > .icon + * { margin-left: 0; }
-.btn-nav-action .icon, .modal-btn .icon, .quick-q-btn .icon, .map-btn .icon, .btn-social .icon,
+.modal-btn .icon, .quick-q-btn .icon, .map-btn .icon, .btn-social .icon,
 .btn-cf-send .icon, .check-btn .icon, .common-risk-title .icon, .nl-btn .icon { margin-right: .4em; }
 .btn-cf-send .icon { margin-right: 0; margin-left: .4em; }
 .panel-title > span { display: inline-flex; align-items: center; }
@@ -30,8 +30,8 @@ button > .icon + *, a > .icon + *, label > .icon + * { margin-left: 0; }
 .msg-avatar.ai .icon { color: #fff; }
 .symptom-tag .emoji { display: inline-flex; align-items: center; }
 .home-logo .icon, .f-brand-name .icon, .auth-logo h2 .icon { margin-right: .25em; }
-.logo-icon-nav .icon { color: #fff; }
-.auth-logo-icon .icon { color: #fff; }
+.logo-icon-nav .icon { color: var(--primary); stroke-width: 2.2; }
+.auth-logo-icon .icon { color: var(--primary); stroke-width: 2.2; }
 .back-top .icon, .send-btn .icon, .search-btn .icon, .modal-close-btn .icon, .auth-modal-close .icon { display: block; margin: auto; }
 .hero-right h1 .icon { margin-left: .15em; color: var(--green); }
 

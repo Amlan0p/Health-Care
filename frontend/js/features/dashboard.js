@@ -44,7 +44,7 @@ export async function enterDashboard() {
   const btn = byId('userBtn');
   if (btn) {
     const name = user?.name || 'Account';
-    btn.innerHTML = `${icon('user')} ${esc(name)}`;
+    btn.innerHTML = `${icon('user')}<span class="user-btn-name">${esc(name)}</span>`;
     btn.title = 'Sign out'; btn.setAttribute('aria-label', `Sign out (${name})`);
   }
   byId('demoBanner').style.display = isDemo() ? 'flex' : 'none';
