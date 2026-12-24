@@ -1037,6 +1037,10 @@ body.dark .quick-q-btn:hover {
 }
 
 .sos-modal-icon-badge .icon {
+  display: block;
+  vertical-align: 0;
+  position: relative;
+  top: -1.5px;
   width: 24px;
   height: 24px;
   animation: heartPulse 1.6s infinite;
