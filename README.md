@@ -1,288 +1,186 @@
-# HealthCare — full-stack health information & tracking app
+<div align="center">
 
-A vanilla-JavaScript frontend (ES modules, no build step) served by a Node/Express API backed by **PostgreSQL**.
-AI chat and symptom information are proxied through the backend to **Groq**; the API key never reaches the browser.
+# HealthCare
 
-> **Important:** this app provides general health information only. It is not a medical device, does not diagnose, and
-> does not replace a qualified healthcare professional. News articles and the doctor directory are **sample content**.
-> See `AUDIT.md` for what was changed and why, and `VALIDATION.md` for what was actually tested.
+**Full-Stack Health Information, AI Triage & Personal Health Tracking Platform**
+
+[![Live Demo](https://img.shields.io/badge/Live_Demo-healthcare--app--7viu.onrender.com-0284C7?style=for-the-badge&logo=render&logoColor=white)](https://healthcare-app-7viu.onrender.com/)
+[![JavaScript](https://img.shields.io/badge/Vanilla_JS-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
+[![Node.js](https://img.shields.io/badge/Node.js_20+-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org)
+[![Express](https://img.shields.io/badge/Express_4-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org)
+[![Leaflet](https://img.shields.io/badge/Leaflet-199900?style=for-the-badge&logo=leaflet&logoColor=white)](https://leafletjs.com)
+
+[Live App (with One-Click Demo)](https://healthcare-app-7viu.onrender.com/) · [Screenshots](#-product-screenshots) · [Features](#-key-features) · [Architecture](#-architecture) · [API](#-api-overview) · [Local Setup](#-local-setup)
+
+<br />
+
+<img src="docs/screenshots/landing-hero.png" alt="HealthCare Landing Page" width="100%" />
+
+</div>
 
 ---
 
-<p align="center">
-  <a href="https://healthcare-app-7viu.onrender.com/">
-    <img src="https://img.shields.io/badge/LIVE_DEMO-Visit_Health--Care-38bdf8?style=for-the-badge&logo=render&logoColor=white" alt="Live Demo">
-  </a>
-</p>
+## Overview
+
+**HealthCare** is a full-stack personal health tracking and general health information platform. It brings together an AI health chat assistant with deterministic emergency detection, a multi-select symptom checker, a nearby hospital finder powered by Geoapify + Leaflet, and per-user tracking for vitals, medications, and doctor appointments — all behind a single hardened **Express + PostgreSQL** server that keeps API keys strictly server-side.
+
+> [!IMPORTANT]
+> **Medical Disclaimer:** HealthCare provides general, AI-generated health information for educational purposes only. It is **not** a medical device and does not diagnose, treat, or replace a qualified doctor. In an emergency in India, call **112** or **102**.
 
 ---
 
+## Key Features
 
-## Project structure
+- **Public Portal & One-Click Demo** — Clean landing page with sample health news articles (`8` articles), health tips, trending topics, light/dark theme toggle, contact & newsletter forms (stored in PostgreSQL), live `/api/health` indicator, and instant **Demo Mode** sign-in (`demo@healthcare.app`).
+- **AI Health Chat (`HealthAssist AI`)** — Proxied server-side to **Groq** (`openai/gpt-oss-120b` default with automatic model fallback chain). Supports optional toggle to include your self-entered vitals as context, persists up to `200` messages per user (`20` sent as rolling context), and runs **deterministic regex emergency detection** (`emergency.js`) returning Indian helplines (`112`, `102`, `14416`, `9152987821`).
+- **Symptom Checker** — Multi-select across **15 symptoms** (with red-flag emergency screening), returning structured AI guidance (`mostLikely`, `alsoConsider`, `warning`) alongside curated seasonal/common health risk cards.
+- **Nearby Hospital Finder** — Vendored **Leaflet** map with OpenStreetMap tiles and browser geolocation. Queries backend `/api/hospitals/nearby` (proxying **Geoapify Places API**), sorts results by Haversine distance, and links directly to Google Maps directions.
+- **Personal Health Records** — Per-user CRUD for **Appointments** (15 sample doctors, 16 time slots), **Medications** (status cycling: `taken`, `pending`, `missed`), and **Vitals** (Heart Rate, Blood Pressure, Temperature, SpO₂).
+- **Security & Auth Hardening** — `bcryptjs` password hashing (12 rounds), HS256 JWT with server-side logout revocation (`revoked_tokens`), `helmet` CSP headers, `zod` v4 request validation, per-IP/per-user `express-rate-limit` throttling, and timing-equalized login checks.
 
+---
+
+## Product Screenshots
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/dashboard-home.png" alt="HealthCare Dashboard Home" />
+      <p align="center"><strong>Dashboard Overview</strong> — Quick navigation to AI Chat, Symptoms, Hospitals, SOS & Records</p>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/ai-chat.png" alt="HealthAssist AI Chat" />
+      <p align="center"><strong>HealthAssist AI</strong> — Server-proxied health chat with emergency detection</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/symptom-checker.png" alt="Symptom Checker" />
+      <p align="center"><strong>Symptom Checker</strong> — Multi-select triage with common regional health risks</p>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/health-records.png" alt="Personal Health Records" />
+      <p align="center"><strong>Health Records</strong> — Self-entered vitals cards & medication status tracker</p>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2">
+      <img src="docs/screenshots/hospital-finder.png" alt="Nearby Hospital Finder" />
+      <p align="center"><strong>Hospital Finder</strong> — Interactive Leaflet + OpenStreetMap locator backed by Geoapify Places API</p>
+    </td>
+  </tr>
+</table>
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Browser["Browser<br/>Vanilla HTML/CSS/ES Modules + Leaflet"] -->|"Same-origin /api/*<br/>Bearer JWT"| Server["Express 4 Server<br/>Helmet · CORS · Zod v4 · Rate Limit"]
+    Server --> DB[("PostgreSQL (Neon)<br/>8 tables + advisory-locked migrations")]
+    Server -->|"Server-side proxy"| Groq["Groq Chat Completions API"]
+    Server -->|"Server-side proxy"| Geo["Geoapify Places API"]
 ```
-healthcare-fullstack/
-├── README.md · AUDIT.md · VALIDATION.md · render.yaml · .gitignore
-├── scripts/build-icon-sprite.js        # regenerates frontend/assets/icons/sprite.svg
-├── backend/
-│   ├── server.js                       # entry point: config → DB → migrate → listen
-│   ├── app.js                          # Express app factory (testable)
-│   ├── config/                         # env parsing + startup validation (fails fast in production)
-│   ├── db/                             # pg pool, migration runner, migrations/*.sql, demo seed
-│   ├── middleware/                     # auth (JWT + revocation), security headers/CORS, rate limits, errors
-│   ├── routes/ controllers/ services/  # HTTP wiring · request handlers · AI/Groq, emergency detection, tokens
-│   ├── validators/                     # zod schemas for every input
-│   ├── content/                        # doctor directory (SAMPLE), symptom list, vital definitions
-│   ├── scripts/                        # SQLite→Postgres data migration, syntax checker
-│   └── tests/                          # node:test suite (needs a PostgreSQL test database)
-└── frontend/
-    ├── index.html · config.js          # markup · public runtime config (no secrets)
-    ├── assets/css/                     # original stylesheet split by section + icons.css + responsive.css
-    ├── assets/icons/                   # Lucide SVGs + generated sprite.svg   (ISC licence)
-    ├── assets/vendor/leaflet/          # Leaflet, vendored (no unpkg at runtime)
-    └── js/
-        ├── app.js                      # bootstrap + action registry
-        ├── api/                        # HTTP client + one module per resource
-        ├── auth/ components/ utils/    # session & auth modal · icons/modal/theme/nav · helpers
-        ├── features/                   # appointments, medications, vitals, symptoms, chat, hospitals, news, contact…
-        └── data/*.json                 # sample articles, tips, risks, legal text, medicine-name suggestions
-```
 
-**Why no framework migration?** The original app was plain HTML/CSS/JS with a small Express API. That stack organises
-cleanly into ES modules, so a framework would add a build pipeline and risk visual drift without solving any problem here.
+A single **Render** web service serves both the static `frontend/` assets (zero build step) and `/api/*`, eliminating CORS friction and protecting provider keys.
 
-## Run locally
+---
 
-Requirements: Node.js ≥ 20 and a PostgreSQL ≥ 13 database.
+## Tech Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | Vanilla HTML5, CSS3 (13 modular stylesheets), ES Modules, vendored Leaflet, Lucide SVG icon sprite |
+| **Backend** | Node.js 20+, Express 4, `helmet` 8, `cors`, `express-rate-limit` 8, `zod` 4, `bcryptjs` 3, `jsonwebtoken` 9 |
+| **Database** | PostgreSQL (Neon), `pg` 8, advisory-locked SQL migration runner (`001_init.sql`, 8 tables) |
+| **AI & Maps** | Groq Cloud API (`openai/gpt-oss-120b` + fallback chain), Geoapify Places API, OpenStreetMap tiles |
+| **Testing & Checks** | Node built-in test runner (`node --test`, 24 test blocks), syntax/path checks, Playwright E2E scripts |
+| **Deployment** | Single Render Web Service (`render.yaml`, Singapore region) |
+
+---
+
+## API Overview
+
+| Group | Endpoints |
+| :--- | :--- |
+| **Public** | `GET /api/health` · `GET /api/hospitals/nearby?lat=&lng=&radius=` · `GET /api/content/{doctors,symptoms,vitals}` · `POST /api/contact` · `POST /api/newsletter` |
+| **Auth** | `POST /api/auth/{signup,signin,demo,logout}` · `GET /api/auth/me` |
+| **Health Records** *(JWT)* | `GET/POST/PATCH/DELETE /api/appointments` · `GET/POST/PATCH/DELETE /api/medications` · `GET/PUT/DELETE /api/vitals` |
+| **AI Features** *(JWT)* | `POST /api/chat` · `GET/DELETE /api/chat/history` · `POST /api/symptoms/analyze` |
+
+---
+
+## Local Setup
 
 ```bash
-# 1. create a local database
-createdb healthcare
+git clone https://github.com/Amlan0p/Health-Care.git
+cd Health-Care/backend
 
-# 2. configure
-cd backend
 cp .env.example .env
-#   edit .env:  DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/healthcare
-#               GROQ_API_KEY=<your key>   (optional; without it AI features return a clear 503)
-#   JWT_SECRET is optional in development (a random one is used per run); set it to keep logins across restarts.
+# Edit .env with DATABASE_URL, JWT_SECRET, GROQ_API_KEY, GEOAPIFY_API_KEY
 
-# 3. install and start (migrations run automatically on start)
 npm install
-npm run dev            # or: npm start
-
-# 4. open the app (the backend also serves the frontend)
-open http://localhost:3001
+npm run dev      # Serves both API and ../frontend (default PORT=3000 in code, 3001 in .env.example)
 ```
 
-If you serve the frontend separately (another port), set `apiBaseUrl: "http://localhost:3001"` in `frontend/config.js`;
-localhost origins are accepted by CORS automatically outside production.
-
-### Tests and checks
+### Verification & Tests
 
 ```bash
-cd backend
-createdb healthcare_test                       # the name MUST contain "test": the suite drops and recreates its schema
-export TEST_DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/healthcare_test
-npm test                                       # DB tests are skipped (and reported as skipped) if this is unset
-npm run check                                  # syntax-checks every backend and frontend .js file
+npm run check    # Syntax & path verification
+createdb healthcare_test
+export TEST_DATABASE_URL="postgresql://user:pass@localhost:5432/healthcare_test"
+npm test         # Unit + DB-backed integration tests
 ```
 
-## Configuration reference (environment variables)
+### Environment Variables
 
-| Variable | Required | Purpose |
-|---|---|---|
-| `DATABASE_URL` | **yes** | PostgreSQL connection string. On Render this is injected from the database. |
-| `JWT_SECRET` | **yes in production** | ≥ 32 random chars. Production start-up **fails** if missing, short, or a placeholder. |
-| `GROQ_API_KEY` | for AI features | Server-side only. Without it chat/symptom endpoints return `503 ai_not_configured`. |
-| `NODE_ENV` | recommended | `production` on Render (enables strict checks, trust-proxy, no localhost CORS). |
-| `PORT` | no | Defaults to `3001`; Render sets it automatically. |
-| `FRONTEND_ORIGIN` | only for split hosting | Comma-separated allowed browser origins, e.g. `https://app.example.com` (no path). |
-| `DATABASE_SSL` | no | `auto` (default) / `true` / `false`. Auto = TLS for public hostnames (including `*.neon.tech`) and `sslmode=require` URLs. |
-| `ENABLE_DEMO` | no | Read-only demo account with synthetic data (default `true`). |
-| `GROQ_MODEL`, `GROQ_TIMEOUT_MS` | no | Default `llama-3.3-70b-versatile`, `20000`. |
-| `JWT_EXPIRES_IN`, `BCRYPT_ROUNDS` | no | Default `24h`, `12`. |
-| `AUTH_RATE_LIMIT_MAX`, `AI_RATE_LIMIT_MAX`, `API_RATE_LIMIT_MAX`, `PUBLIC_FORM_RATE_LIMIT_MAX` | no | See `.env.example`. |
-| `SERVE_FRONTEND`, `FRONTEND_DIR`, `APP_TIMEZONE`, `TRUST_PROXY`, `DB_POOL_MAX` | no | See `.env.example`. |
+| Variable | Purpose |
+| :--- | :--- |
+| `DATABASE_URL` | PostgreSQL connection string (warns & falls back to in-memory mock DB if unreachable) |
+| `JWT_SECRET` | Signing secret (required ≥ 32 chars in production) |
+| `GROQ_API_KEY` | Groq API key for AI chat & symptom analysis (returns `503` if unset) |
+| `GEOAPIFY_API_KEY` | Geoapify Places API key for `/api/hospitals/nearby` (returns `503` if unset) |
+| `GROQ_MODEL` | Optional model override (default in code: `openai/gpt-oss-120b`) |
+| `ENABLE_DEMO` | Enables one-click `POST /api/auth/demo` (default: `true`) |
+| `APP_TIMEZONE` | Default: `Asia/Kolkata` |
+
+> [!TIP]
+> **Implementation note:** The UI demo banner describes Demo Mode as read-only, while the current route config mounts `allowDemoWrites: true` on demo-accessible endpoints so visitors can test every flow interactively. Contact and newsletter forms store submissions in PostgreSQL without sending emails.
 
 ---
 
-## Deploying to GitHub and Render
+## Project Structure
 
-### 1. Create or update the GitHub repository
-
-Before anything else: **revoke the old Groq API key** in the Groq console. It was embedded in the original frontend
-and must be treated as compromised.
-
-```bash
-cd healthcare-fullstack
-git init -b main
-git add .
-git status                      # confirm there is NO .env file and no node_modules in the list
-git commit -m "HealthCare: audited, refactored, PostgreSQL + server-side Groq"
+```text
+Health-Care/
+├── render.yaml                  # Single-service Render deployment
+├── scripts/build-icon-sprite.js # Lucide SVG sprite generator
+├── e2e/                         # Optional Python Playwright E2E scripts
+├── backend/
+│   ├── server.js, app.js        # Express bootstrap, middleware, static hosting
+│   ├── config/index.js          # Env parsing & fail-fast prod validation
+│   ├── content/                 # doctors.json (15), symptoms.json (15), vitals.json (4)
+│   ├── controllers/             # Auth, AI, appointments, medications, vitals, public
+│   ├── db/                      # pg pool, advisory-locked migrations, demo seed
+│   ├── middleware/              # Auth/revocation, Helmet, rate limiting, error handler
+│   ├── services/ai/             # Groq proxy, prompts, deterministic emergency detection
+│   ├── validators/              # Zod v4 schemas
+│   └── tests/                   # 6 test files (unit + integration)
+└── frontend/
+    ├── index.html, config.js    # SPA shell & same-origin config
+    ├── assets/                  # 13 modular CSS files, Lucide sprite, vendored Leaflet
+    └── js/                      # API client, auth session, features (chat, symptoms, map, records)
 ```
-
-**New repository:** create an empty repo on github.com (no README/licence), then:
-
-```bash
-git remote add origin https://github.com/<your-user>/<your-repo>.git
-git push -u origin main
-```
-
-**Existing repository** that contains the old code: if the old Groq key was ever committed, it is still in Git history
-even after this update. Revoking the key (above) is what actually protects you. To also purge history, either start a
-fresh repository from this folder, or rewrite history with
-[`git filter-repo`](https://github.com/newren/git-filter-repo) and force-push; anyone who already cloned or forked still
-has the old history.
-
-*Uploading through the web UI instead:* GitHub's "Add file → Upload files" accepts the unzipped folder contents. Check
-that `.gitignore` is included and that no `.env` file is present.
-
-### 2. Create the service on Render (Blueprint — recommended)
-
-1. In Render: **New → Blueprint**, connect your GitHub repo, pick the branch. Render reads `render.yaml`.
-2. It proposes one **web service** (`healthcare-app`, `rootDir: backend`, build `npm ci`, start `npm start`, health check
-   `/api/health`).
-3. Create a PostgreSQL database in [Neon](https://console.neon.tech) and copy its **Direct** (non-pooled) connection string.
-4. Click **Apply**, then add `DATABASE_URL` (your Neon Direct URL) and `GROQ_API_KEY` in **Environment**. `JWT_SECRET` is
-   generated by Render. The first deploy runs `npm ci`, starts the server, applies database migrations, and creates the
-   demo account.
-
-*Manual alternative:* create a **Web Service** with: Root Directory `backend`, Build `npm ci`, Start `npm start`, Health
-Check Path `/api/health`. Add the variables below.
-
-### 3. Database (Neon PostgreSQL)
-
-The database is hosted on **Neon** (external PostgreSQL). Use the **Direct** (non-pooled, no `-pooler`) connection string
-for `DATABASE_URL` because startup migrations (`backend/db/migrations`) use session-level `pg_advisory_lock`. Migrations
-run automatically on every start and are idempotent. TLS is enabled automatically for `*.neon.tech` and `sslmode=require`
-URLs.
-
-**Coming from the old SQLite version?** Your users' accounts and data can be moved (ids and password hashes are kept):
-
-```bash
-cd backend
-npm install --no-save better-sqlite3                      # only needed for this one-off script
-export DATABASE_URL="<Neon Direct URL>"                   # run once from your computer
-node scripts/migrate-sqlite-to-postgres.js --sqlite /path/to/healthcare.db --dry-run   # preview
-node scripts/migrate-sqlite-to-postgres.js --sqlite /path/to/healthcare.db             # real run
-```
-
-The script lists every row it could not migrate (it never drops data silently) and refuses to run against a database that
-already has users. Existing users keep their password hashes; passwords shorter than the new 8-character minimum still
-work for sign-in. If the old app was never deployed with a real database, there is nothing to migrate.
-
-### 4. Environment variables (set in Render → Service → Environment)
-
-| Variable | Value |
-|---|---|
-| `NODE_ENV` | `production` |
-| `DATABASE_URL` | **manual** — your Neon **Direct** connection string (no `-pooler`) |
-| `JWT_SECRET` | generated by the Blueprint (or: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`) |
-| `GROQ_API_KEY` | **manual** — your new Groq key |
-| `FRONTEND_ORIGIN` | **manual, only if** the frontend is hosted on a different origin |
-| `ENABLE_DEMO` | `true` or `false` |
-
-Rotating `JWT_SECRET` signs everyone out. Never put these values in the repo.
-
-### 5. CORS
-
-* **Default (recommended):** the web service serves the frontend, so browser requests are same-origin and need no CORS.
-  Leave `FRONTEND_ORIGIN` unset; cross-origin browser access is then blocked.
-* **Frontend on another host** (e.g. a static site): set `FRONTEND_ORIGIN=https://your-frontend.example.com` on the
-  backend (exact origin, no trailing slash, comma-separate several) **and** set `apiBaseUrl` in `frontend/config.js`
-  (next section). Also set `SERVE_FRONTEND=false` if you want an API-only service.
-
-### 6. Deploy and check the backend
-
-After the deploy finishes (replace the placeholder with the URL Render shows):
-
-```bash
-curl -s https://<your-service>.onrender.com/api/health
-# → {"status":"ok","db":"up"}
-curl -s -o /dev/null -w "%{http_code}\n" https://<your-service>.onrender.com/api/does-not-exist
-# → 404   (JSON error, never the frontend HTML)
-```
-
-Open `https://<your-service>.onrender.com/` — the footer should read **Service online**. On the free web plan the first
-request after idling can take ~30–60 s.
-
-### 7. Point the frontend at the backend
-
-* Served by the backend (default): nothing to do — `frontend/config.js` has `apiBaseUrl: ''` (same origin).
-* Hosted elsewhere: edit `frontend/config.js` → `apiBaseUrl: 'https://<your-service>.onrender.com'`, then publish the
-  `frontend/` folder to your static host and set `FRONTEND_ORIGIN` on the backend to that site's origin.
-
-`config.js` is public; it must never contain a secret.
-
-### 8. Verify authentication
-
-1. Open the site → **Sign in / Sign up** → create an account (password ≥ 8 characters).
-2. You land on the dashboard with your name in the top bar.
-3. Click your name to sign out, then sign in again. Wrong passwords show "Invalid email or password".
-4. Check that tokens are not usable after logout:
-   ```bash
-   TOKEN=<copy localStorage "hc_token" from your browser before signing out>
-   curl -s -H "Authorization: Bearer $TOKEN" https://<your-service>.onrender.com/api/medications
-   # after sign-out → 401 {"code":"revoked_token"}
-   ```
-
-### 9. Verify database persistence
-
-1. Add a medication, a vital reading and an appointment.
-2. **Manual deploy → Restart / Redeploy** the service in Render.
-3. Sign in again: the data is still there. (It lives in PostgreSQL, not on the web service's disk.)
-4. Optional: `psql "<External Database URL>" -c "select count(*) from medications"`.
-
-### 10. Verify AI
-
-Sign in with a real account (the demo account cannot use AI), open **AI Chat**, ask a health question. If the key is
-missing/invalid you will see a clear "AI service … unavailable" message — never a fake answer. Check server logs for
-`[ai] provider returned HTTP <status>` (status code only; keys and message contents are never logged).
-
-### 11. Diagnosing deployment failures
-
-| Symptom | Likely cause / fix |
-|---|---|
-| Deploy fails immediately with `Invalid configuration: JWT_SECRET …` | Missing/short/placeholder `JWT_SECRET` (≥ 32 random chars). |
-| `DATABASE_URL is required` / `Could not connect to the database` | Variable missing, wrong password/host, or database suspended/unreachable. Use your Neon **Direct** URL (no `-pooler`); TLS is auto-enabled for `*.neon.tech` and `sslmode=require`. |
-| Health check fails / service restarts | `/api/health` returns 503 when the DB is unreachable — fix the DB connection. Check **Logs**. |
-| Browser: "CORS" error | Frontend on another origin: `FRONTEND_ORIGIN` must equal the exact origin (scheme + host, no slash). |
-| Footer says "Service unavailable" | `apiBaseUrl` wrong, service asleep (free plan), or blocked by CORS. |
-| AI replies "not configured" (503) | `GROQ_API_KEY` not set. "Unavailable" (502) → key rejected/provider outage; "busy" (429) → provider rate limit. |
-| Too many sign-in attempts (429) | Per-IP limit (10 / 15 min by default); wait, or raise `AUTH_RATE_LIMIT_MAX`. |
-| Sporadic 502s on Render | Keep-alive is already tuned (65 s). Check memory/cold starts on the free plan. |
 
 ---
 
-## Security notes and trade-offs
+## Author
 
-* **Secrets** live only in environment variables. `.env` is git-ignored; `.env.example` has placeholders.
-* **Groq key**: used only by `backend/services/ai/groq.js`; never sent to the browser, logged, or returned.
-* **Passwords**: bcrypt (12 rounds); sign-in timing is equalised for unknown users; limits: 8–72 bytes on signup.
-* **Tokens**: HS256 JWT (pinned algorithm + issuer), 24 h expiry, per-token revocation on logout (`revoked_tokens`).
-  *Trade-off:* the token is kept in `localStorage` (as in the original app), so an XSS bug could steal it. Mitigations:
-  strict CSP (`script-src 'self'`), no inline handlers, all dynamic text HTML-escaped. Moving to `HttpOnly` cookies
-  would also require CSRF protection and was deliberately not done as part of this change.
-* **Data isolation**: every user-data query includes `user_id = <authenticated user>`; verified by automated tests.
-* **Rate limiting** is in-memory (per instance). If you scale beyond one instance, use a shared store.
-* **Account enumeration**: signup reveals whether an email is registered (409). Rate limiting reduces abuse.
-* **Privacy**: chat history is stored per user so conversations can continue; users can delete it ("Clear chat").
-  Chat/symptom text is sent to Groq to produce replies — see the in-app Privacy Notice and review it before launch.
-  Nearby-hospital search sends your coordinates to the public OpenStreetMap Overpass service.
+Built by **Amlan Kar** — B.Tech CSE Student, Narula Institute of Technology
 
-## Remaining limitations
-
-* Contact-form messages and newsletter e-mails are **stored in the database only**; no e-mail is sent. Read them with
-  `select * from contact_messages;` / `select * from newsletter_subscribers;` or add an e-mail provider.
-* Social-media links are disabled until URLs are set in `frontend/config.js`; the Privacy Notice is a template that needs
-  legal review; there are no Terms/About pages.
-* Appointments are personal records, not bookings; the doctor directory is fictional sample data.
-* No password reset, e-mail verification, or account-deletion UI exists yet (deleting a `users` row cascades to all of
-  that user's data).
-* Google Fonts and map tiles/OSM services are third-party runtime dependencies.
-* `npm test` covers the backend (API + database). Browser checks live in `e2e/` (Playwright, optional); see `e2e/README.md`.
-
-
-### Nearby hospitals (Geoapify)
-
-The nearby-hospital locator uses the backend endpoint `GET /api/hospitals/nearby?lat=<latitude>&lng=<longitude>&radius=10000`. Set `GEOAPIFY_API_KEY` in the Render service environment. The key is used only server-side and must not be placed in frontend files or committed to Git. The endpoint returns hospital coordinates and available contact/address metadata sourced through Geoapify/OpenStreetMap.
+[![Portfolio](https://img.shields.io/badge/Portfolio-amlan0p.github.io-6D28D9?style=flat-square&logo=googlechrome&logoColor=white)](https://amlan0p.github.io/Portfolio/)
+[![GitHub](https://img.shields.io/badge/GitHub-Amlan0p-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/Amlan0p)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Amlan_Kar-0A66C2?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/amlan-kar-961b7b43b)
+[![Email](https://img.shields.io/badge/Email-amlankar00%40gmail.com-EA4335?style=flat-square&logo=gmail&logoColor=white)](mailto:amlankar00@gmail.com)
