@@ -41,36 +41,41 @@
 
 ---
 
-## Product Screenshots
+## Product Screenshots (Dark Mode)
 
-<table>
-  <tr>
-    <td width="50%">
-      <img src="docs/screenshots/dashboard-home.png" alt="HealthCare Dashboard Home" />
-      <p align="center"><strong>Dashboard Overview</strong> — Quick navigation to AI Chat, Symptoms, Hospitals, SOS & Records</p>
-    </td>
-    <td width="50%">
-      <img src="docs/screenshots/ai-chat.png" alt="HealthAssist AI Chat" />
-      <p align="center"><strong>HealthAssist AI</strong> — Server-proxied health chat with emergency detection</p>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <img src="docs/screenshots/symptom-checker.png" alt="Symptom Checker" />
-      <p align="center"><strong>Symptom Checker</strong> — Multi-select triage with common regional health risks</p>
-    </td>
-    <td width="50%">
-      <img src="docs/screenshots/health-records.png" alt="Personal Health Records" />
-      <p align="center"><strong>Health Records</strong> — Self-entered vitals cards & medication status tracker</p>
-    </td>
-  </tr>
-  <tr>
-    <td colspan="2">
-      <img src="docs/screenshots/hospital-finder.png" alt="Nearby Hospital Finder" />
-      <p align="center"><strong>Hospital Finder</strong> — Interactive Leaflet + OpenStreetMap locator backed by Geoapify Places API</p>
-    </td>
-  </tr>
-</table>
+### Dashboard Home
+<img src="docs/screenshots/dashboard-home.png" alt="HealthCare Dark Mode Dashboard Home" width="100%" />
+<p align="center"><em>Authenticated dashboard with quick access to AI Chat, Symptom Checker, Hospital Finder, SOS &amp; Health Records.</em></p>
+
+<br />
+
+### HealthAssist AI Chat
+<img src="docs/screenshots/ai-chat.png" alt="HealthCare HealthAssist AI Chat" width="100%" />
+<p align="center"><em>Server-proxied Groq AI health companion with saved conversation history and deterministic emergency screening.</em></p>
+
+<br />
+
+### Symptom Checker
+<img src="docs/screenshots/symptom-checker.png" alt="HealthCare Symptom Checker" width="100%" />
+<p align="center"><em>Multi-select triage across 15 symptoms returning live AI-generated guidance alongside common regional health risks.</em></p>
+
+<br />
+
+### Nearby Hospital Finder
+<img src="docs/screenshots/hospital-finder.png" alt="HealthCare Nearby Hospital Finder" width="100%" />
+<p align="center"><em>Interactive Leaflet + OpenStreetMap locator showing 50 real nearby hospitals in Kolkata via Geoapify Places API.</em></p>
+
+<br />
+
+### Health Records — Vitals & Medications
+<img src="docs/screenshots/health-records.png" alt="HealthCare Personal Health Records" width="100%" />
+<p align="center"><em>Personal tracking for Heart Rate, Blood Pressure, Temperature, SpO₂, and daily medication status.</em></p>
+
+<br />
+
+### Emergency SOS Panel
+<img src="docs/screenshots/sos.png" alt="HealthCare Emergency SOS Panel" width="100%" />
+<p align="center"><em>Direct Indian emergency hotlines (102, 100, 101, 112, iCall, Poison Control) and quick first-aid steps.</em></p>
 
 ---
 
